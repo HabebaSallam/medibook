@@ -1,31 +1,45 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import '../contract/services.dart';
 
-class AuthService {
-  final FirebaseAuth _auth= FirebaseAuth.instance;
+class FirebaseAuthService implements AuthService {
+  FirebaseAuthService({FirebaseAuth? auth})
+      : _auth = auth ?? FirebaseAuth.instance;
 
-  Future<UserCredential> signIn({
-    required String email,
-    required String password,
-}) async {
-    return await _auth.signInWithEmailAndPassword(
-      email: email,
-      password: password,
-    );
-  }
+  final FirebaseAuth _auth;
 
-  Future<UserCredential> createAccount({
-    required String email,
-    required String password,
-}) async {
-    return await _auth.createUserWithEmailAndPassword(
+  @override
+  String? get currentEmail => _auth.currentUser?.email;
+
+  @override
+  Future<void> signIn(String email, String password) async {
+    try {
+      await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
-    );
+      );
+    } on FirebaseException catch (e) {
+      throw AuthFailure(e.message ?? e.code);
+    }
   }
 
-  Future <void> signOut() async {
+  @override
+  Future<void> register(String email, String password) async {
+    try {
+      await _auth.createUserWithEmailAndPassword(
+          email: email,
+          password: password
+      );
+    } on FirebaseException catch (e) {
+      throw AuthFailure(e.message ?? e.code);
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
     await _auth.signOut();
   }
-
-  User? get currentUser => _auth.currentUser;
 }
+
+
+
+

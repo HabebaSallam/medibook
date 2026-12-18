@@ -151,7 +151,10 @@ class _BookingScreenState extends State<BookingScreen> {
                             ),
                           ),
                           const SizedBox(height: 8),
+                          Text('Doctor Id: ${widget.doctorId}'),
+                          const SizedBox(height: 4),
                           Text('${widget.city}'),
+
                         ],
                       ),
                   ),

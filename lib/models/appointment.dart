@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class Appointment {
   final int? id;
   final int doctorId;

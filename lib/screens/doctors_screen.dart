@@ -36,7 +36,7 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     try {
       final doctors = await ServiceScope.of(context).api.fetchDoctors();
 
-      if(!mounted) return;
+      if (!mounted) return;
 
       setState(() {
         _doctors = doctors;
@@ -55,13 +55,13 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   Future<void> _logOut() async {
     await ServiceScope.of(context).auth.signOut();
 
-    if(!mounted) return;
+    if (!mounted) return;
 
     Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-            builder: (_) => const LoginScreen(),
-        ),
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
     );
   }
 
@@ -69,16 +69,16 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-          builder: (_) => BookingScreen(
-            doctorId: doctor.id,
-            doctorName: doctor.name,
-            city: doctor.city,
-          ),
+        builder: (_) => BookingScreen(
+          doctorId: doctor.id,
+          doctorName: doctor.name,
+          city: doctor.city,
+        ),
       ),
     );
   }
 
-  void _openAppointments(){
+  void _openAppointments() {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -90,120 +90,134 @@ class _DoctorsScreenState extends State<DoctorsScreen> {
   @override
   Widget build(BuildContext context) {
     final email = ServiceScope.of(context).auth.currentEmail;
-    
+
     return Theme(
-        data: buildTheme(),
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text ('MediBook Doctors'),
-            actions: [
-              IconButton(
-                key: K.openAppointments,
-                onPressed: _openAppointments,
-                icon: const Icon(Icons.calendar_month),
-                tooltip: 'My Appointments',
+      data: buildTheme(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Doctors'),
+          actions: [
+            IconButton(
+              key: K.openAppointments,
+              onPressed: _openAppointments,
+              icon: const Icon(
+                Icons.calendar_month,
+                color: Colors.white,
               ),
-              IconButton(
-                key: K.logout,
-                onPressed: _logOut,
-                icon: const Icon(Icons.logout),
-                tooltip: 'Log Out',
+              tooltip: 'Appointments',
+            ),
+            IconButton(
+              key: K.logout,
+              onPressed: _logOut,
+              icon: const Icon(
+                Icons.logout,
+                color: Colors.white,
+              ),
+              tooltip: 'Logout',
+            ),
+          ],
+        ),
+
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Hello, ${email ?? ''}',
+                key: K.greeting,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF757575),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              Expanded(
+                child: _isLoading
+                    ? const Center(
+                  child: CircularProgressIndicator(
+                    key: K.doctorsLoading,
+                  ),
+                )
+                    : _errorMessage != null
+                    ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _errorMessage!,
+                        key: K.doctorsError,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: _loadDoctors,
+                          child: const Text('Retry'),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+                    : ListView.builder(
+                  itemCount: _doctors.length,
+                  itemBuilder: (context, index) {
+                    final doctor = _doctors[index];
+
+                    return Card(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        key: K.doctorCard(doctor.id),
+                        contentPadding:
+                        const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        title: Text(
+                          doctor.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              doctor.city,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF757575),
+                              ),
+                            ),
+                            Text(
+                              doctor.phone,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF757575),
+                              ),
+                            ),
+                          ],
+                        ),
+                        onTap: () => _openBooking(doctor),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),
-          body: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Welcome, ${email ?? ''}',
-                  key: K.greeting,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                const Text(
-                  'Choose a doctor',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                
-                Expanded(
-                    child: _isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                              key: K.doctorsLoading,
-                            ),
-                          )
-                        :_errorMessage != null
-                          ? Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    _errorMessage!,
-                                    key: K.doctorsError,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Colors.red),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  ElevatedButton(
-                                      onPressed: _loadDoctors,
-                                      child: const Text('Retry'),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : ListView.builder(
-                              itemCount: _doctors.length,
-                              itemBuilder: (context, index) {
-                                final doctor = _doctors[index];
-
-                                return Card(
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                          Text(
-                                            doctor.name,
-                                            style: const TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text('City: ${doctor.city}'),
-                                          const SizedBox(height: 4),
-                                          Text('Phone: ${doctor.phone}'),
-                                          const SizedBox(height: 12),
-                                          SizedBox(
-                                            width: double.infinity,
-                                            child: ElevatedButton(
-                                              key: K.doctorCard(doctor.id),
-                                              onPressed: () => _openBooking(doctor),
-                                              child: const Text('Book Appointment'),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                    ),
-                ),
-              ],
-            ),
-          ),
         ),
+      ),
     );
   }
-
 }

@@ -6,6 +6,7 @@ import '../models/appointment.dart';
 import '../theme.dart';
 import '../utils/validators.dart';
 import 'appointments_screen.dart';
+import 'package:intl/intl.dart';
 
 class BookingScreen extends StatefulWidget{
   final int doctorId;
@@ -37,14 +38,14 @@ class _BookingScreenState extends State<BookingScreen> {
     final selectedDate = await showDatePicker(
         context: context,
         initialDate: DateTime.now(),
-        firstDate: DateTime(2020),
+        firstDate: DateTime.now(),
         lastDate: DateTime(2100),
     );
 
     if(selectedDate != null) {
       setState(() {
         _dateController.text =
-          '${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}-${selectedDate.day.toString().padLeft(2, '0')}';
+            DateFormat('dd MMM yyyy').format(selectedDate);
       });
     }
   }
@@ -136,30 +137,30 @@ class _BookingScreenState extends State<BookingScreen> {
               children: [
                 Card(
                   key: K.bookingDoctorCard,
+                  color: const Color(0xFFE0F2F1),
                   child: Padding(
                       padding: const EdgeInsetsGeometry.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            widget.doctorName,
+                            'Dr. ${widget.doctorName}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Text('Doctor ID: ${widget.doctorId}'),
-                          Text('City: ${widget.city}'),
+                          Text('${widget.city}'),
                         ],
                       ),
                   ),
                 ),
 
                 const SizedBox(height: 20),
-                
+
                 const Text(
-                  'Patient Information',
+                  'Patient name *',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -172,9 +173,17 @@ class _BookingScreenState extends State<BookingScreen> {
                   controller: _patientNameController,
                   decoration: const InputDecoration(
                     labelText: 'Patient Name',
-                    prefixIcon: Icon(Icons.person_outline),
                   ),
                   validator: validatePatientName,
+                ),
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Phone *',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -185,9 +194,17 @@ class _BookingScreenState extends State<BookingScreen> {
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
                     labelText: 'Phone Number',
-                    prefixIcon: Icon(Icons.phone_outlined),
                   ),
                   validator: validatePhone,
+                ),
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Date *',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -199,9 +216,17 @@ class _BookingScreenState extends State<BookingScreen> {
                   onTap: _chooseDate,
                   decoration: const InputDecoration(
                     labelText: 'Appointment Date',
-                    prefixIcon: Icon(Icons.calendar_today),
                   ),
                   validator: validateDate,
+                ),
+                const SizedBox(height: 20),
+
+                const Text(
+                  'Time *',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
 
                 const SizedBox(height: 16),
@@ -213,7 +238,6 @@ class _BookingScreenState extends State<BookingScreen> {
                   onTap: _chooseTime,
                   decoration: const InputDecoration(
                     labelText: 'Appointment Time',
-                    prefixIcon: Icon(Icons.access_time),
                   ),
                   validator: validateTime,
                 ),
